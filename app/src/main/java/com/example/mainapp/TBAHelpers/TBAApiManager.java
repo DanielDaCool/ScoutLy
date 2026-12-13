@@ -1,4 +1,6 @@
 package com.example.mainapp.TBAHelpers;
+
+import com.example.mainapp.BuildConfig;
 import android.util.Log;
 
 import okhttp3.OkHttpClient;
@@ -25,7 +27,7 @@ import java.util.Set;
 public class TBAApiManager {
 
 
-    private static final String API_KEY = "GagyYX9zQGMokeKeZ21B1Ze5Wu0L1yT99J6Z9bQPjnW8ry2IqWYTPUSgumqy3YZV";
+    private static final String API_KEY = BuildConfig.TBA_API_KEY;
     private static final String BASE_URL = "https://www.thebluealliance.com/api/v3";
 
     private OkHttpClient client;
