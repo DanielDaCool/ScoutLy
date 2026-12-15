@@ -1,129 +1,100 @@
 # ScoutLy
 
-FRC scouting app for the Israeli FRC district. Native Android app that lets scouts record match data, view team stats, and manage assignments — with Firebase Auth + Realtime Database backend and The Blue Alliance (TBA) API v3 data. Hebrew RTL UI.
+An Android app for FRC scouting teams: scouters record match data, admins assign scouting tasks, and the app turns the collected data into team stats and match predictions.
 
-**Who it's for:** FRC scouting teams and competition administrators who need a mobile-first way to collect and review match scouting data during events.
+## The problem it solves
 
----
-
-## Badges
-
-| | |
-|---|---|
-| ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white) | Android native |
-| ![Java](https://img.shields.io/badge/Java-007396?style=for-the-badge&logo=java&logoColor=white) | Java 17 |
-| ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black) | Auth + Realtime Database |
-| ![TBA API v3](https://img.shields.io/badge/TBA%20API-v3-000000?style=for-the-badge) | The Blue Alliance |
-| ![RTL / Hebrew](https://img.shields.io/badge/UI-Hebrew%20RTL-blue?style=for-the-badge) | Right-to-left UI |
-| ![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge) | MIT |
-
----
+During an FRC district event a scouting team has to watch many robots across many matches and keep the data in one place. ScoutLy covers that workflow on phones. An admin assigns a scouter a specific match and team. The scouter fills in a form for it. The result is stored in Firebase and rolled up into per-team statistics that everyone can browse.
 
 ## Features
 
-- **Scouting forms** — record match data per team/game and submit to Firebase.
-- **Team stats** — view aggregated team statistics in real time.
-- **Assignments** — admins assign teams/games to scouts; scouts complete their assigned matches.
-- **Admin panel** — server-side verified admin gate, user and assignment management.
-- **Authentication** — email/password sign up and login via Firebase Auth (min 8-char password, digit + letter required).
-- **TBA data** — fetches Israeli district teams and matches from The Blue Alliance API v3.
-- **Hebrew RTL UI** — right-to-left layouts throughout.
-- **Offline-safe cache** — caches teams/games/stats locally; cleared on logout.
+All features below are present in the source. Paths are relative to `app/src/main/java/com/example/mainapp/`.
 
----
+- **Accounts and roles.** Email/password sign-up and login through Firebase Authentication. New accounts are created as scouters, and admins get a separate home screen. (`Screens/AuthenticationScreens/LoginScreen.java`, `SignupScreen.java`, `Utils/DatabaseUtils/DataHelper.java`, `Utils/DatabaseUtils/UserRole.java`)
+- **Event data from The Blue Alliance.** Fetches the team list and qualification matches for an event through the TBA v3 API. (`TBAHelpers/TBAApiManager.java`, `JsonParser.java`)
+- **District selection.** Events are defined in an enum covering five 2025 Israeli events: four district events and the district championship. The current district is stored locally. (`TBAHelpers/EVENTS.java`, `Utils/SharedPrefHelper.java`)
+- **Scouting form.** Records a team's scoring per match: auto and teleop counts at levels L1 to L4, plus net and processor in teleop, and a climb result (high, low, failed, didn't try). It checks that the team competes at the selected event, and it needs an internet connection to save. (`Screens/FormsActivity.java`, `Utils/GamePiece.java`, `Utils/DatabaseUtils/Climb.java`)
+- **Admin assignments.** An admin picks a scouter, a district, a game number and a team number. The scouter sees pending assignments, and finishing the form moves the assignment to completed. (`Screens/AdminScreens/AdminPanelActivity.java`, `Screens/ScouterMainActivity.java`, `Utils/DatabaseUtils/Assignment.java`)
+- **Team statistics.** Lists teams with games played, average points, average climb, and most-scored game piece, with a per-team profile and match history. (`Screens/TeamStatsActivity.java`, `Screens/TeamProfileActivity.java`, `Utils/TeamUtils/TeamStats.java`)
+- **Match list and details.** Browses the event's qualification matches and their alliances. (`Screens/GamesListActivity.java`, `Screens/GameDetailActivity.java`)
+- **Match predictions.** Two tabs: pick a scheduled match, or build alliances by hand. Each side's score is the sum of its teams' average points from the stored scouting data, and the higher total is predicted to win. (`Screens/Predictions/`)
+- **Connectivity checks.** Screens that need the network check for a connection first. (`Utils/InternetUtils.java`)
 
-## Tech stack
-
-| Layer | Technology |
-|---|---|
-| Language | Java 17 |
-| Platform | Android (minSdk 24, targetSdk 34, compileSdk 35) |
-| Auth | Firebase Authentication |
-| Database | Firebase Realtime Database |
-| Networking | OkHttp |
-| JSON parsing | Gson, org.json |
-| External API | The Blue Alliance API v3 |
-| Build | Gradle (Kotlin DSL) |
-| UI | AndroidX + Material, Hebrew RTL |
-
----
+The UI text is in Hebrew.
 
 ## Screenshots
 
-No screenshots yet. Add them here:
+<!-- add screenshot: docs/screenshots/login.png -->
+<!-- add screenshot: docs/screenshots/scouter-home.png -->
+<!-- add screenshot: docs/screenshots/scouting-form.png -->
+<!-- add screenshot: docs/screenshots/team-stats.png -->
+<!-- add screenshot: docs/screenshots/admin-panel.png -->
+<!-- add screenshot: docs/screenshots/prediction.png -->
+
+## Tech stack
+
+| Area | Detail |
+|---|---|
+| Language | Java 17 |
+| Platform | Android, `minSdk` 24, `targetSdk` 34, `compileSdk` 35 |
+| Build | Gradle (Kotlin DSL), Android Gradle Plugin 8.6.0, Google Services plugin 4.4.4 |
+| UI | AndroidX AppCompat 1.7.0, Material 1.12.0, Activity 1.10.0, ConstraintLayout 2.2.0 |
+| Backend | Firebase (BoM 33.7.0): Realtime Database and Authentication |
+| Networking | OkHttp 4.12.0 |
+| JSON | Gson 2.10.1 (the TBA parsing code uses `org.json`) |
+| Tests | JUnit 4.13.2, AndroidX Test JUnit 1.2.1, Espresso 3.6.1 (declared; no test sources in the repo) |
+
+## Build and run
+
+Requirements: Android Studio with a JDK 17 and an Android SDK that includes API 35.
+
+1. Clone the repo and open it in Android Studio. Let Gradle sync.
+2. Firebase: create a Firebase project, enable Email/Password auth and the Realtime Database, download your own `google-services.json` into `app/` (replacing the one committed in the repo), and set the database URL in `Utils/DatabaseUtils/DataHelper.java`.
+3. The Blue Alliance: get a read API key from your TBA account page and add it to `local.properties` (git-ignored):
+   ```
+   tbaApiKey=<your key>
+   ```
+   The build passes it to the app as `BuildConfig.TBA_API_KEY`.
+4. Run on an emulator or device (Android 7.0 or newer).
+
+Command line, on Windows:
 
 ```
-assets/screenshots/
-  login.png
-  scouting-form.png
-  team-stats.png
-  admin-panel.png
+gradlew.bat assembleDebug
 ```
 
-Then reference them in this section with Markdown image links.
+On macOS or Linux, use `./gradlew assembleDebug`. The debug APK is written to `app/build/outputs/apk/debug/`.
 
----
-
-## Setup / How to run
-
-### Prerequisites
-- Android Studio (or Gradle command line)
-- JDK 17
-- A Firebase project with Realtime Database and Authentication enabled
-
-### 1. Clone
-```
-git clone https://github.com/DanielDaCool/ScoutingAppForSchool.git
-cd ScoutingAppForSchool
-```
-
-### 2. Add Firebase config
-Download `google-services.json` from your Firebase project (Project settings → General → Your apps → Android app) and place it at:
+## Project structure
 
 ```
-app/google-services.json
+app/src/main/
+  AndroidManifest.xml
+  java/com/example/mainapp/
+    Screens/          activities: login, loading, scouter and admin home, forms, stats, games
+      AdminScreens/
+      AuthenticationScreens/
+      Predictions/    prediction activity and its two fragments
+    Adapters/         RecyclerView and ViewPager adapters
+    TBAHelpers/       The Blue Alliance client, JSON parsing, event list
+    Utils/            Firebase DataHelper, cache, models (Game, Team, TeamStats, Assignment), helpers
+    UML.puml          class diagram source
+  res/                layouts, drawables, themes
 ```
 
-This file is gitignored and must not be committed.
+## Status
 
-### 3. Add local.properties
-Create `local.properties` with your Android SDK path:
+A school project that works end to end, but it is not production-ready. Known limits:
 
-```
-sdk.dir=/path/to/Android/Sdk
-```
+- Saving a scouting form requires an internet connection. An earlier offline mode was removed (see the git history).
+- The Realtime Database URL is still hard-coded in `DataHelper.java`.
+- Event keys and scoring values are hard-coded for the 2025 season.
+- No automated tests.
 
-This file is gitignored.
+## Credits and notes
 
-### 4. Deploy Firebase security rules
-Deploy `database.rules.json` to the Firebase console (Realtime Database → Rules → Publish). These rules require authentication and enforce per-user ownership — without them, the app's security controls are not enforced server-side.
+Built with AI assistance. Commit messages mention Claude for parts of the code, and the Javadoc comments were generated with Gemini.
 
-### 5. Build & run
-```
-./gradlew assembleDebug
-```
-Then install on a device/emulator, or run from Android Studio.
+Match data comes from [The Blue Alliance](https://www.thebluealliance.com/).
 
----
-
-## Security notes
-
-ScoutLy handles competition data and user accounts, so security is treated seriously:
-
-- **Firebase RTDB rules** (`database.rules.json`): require `auth != null` for all reads/writes. `users` and `assignments` are restricted to the owning user (or an admin with `role === 'ADMIN'`).
-- **Admin gate**: admin status is verified server-side by reading `users/{uid}/role` from Firebase — never trusted from client-side SharedPreferences alone.
-- **IDOR protection**: form saves verify the authenticated user owns the assignment before writing; forgeable Intent extras are not trusted.
-- **AuthZ**: logout clears the local cache so a shared device never leaks the previous user's data.
-- **Password policy**: minimum 8 characters, must contain at least one digit and one letter.
-
-> `google-services.json` contains your Firebase configuration and the TBA API key is in source. Do not commit `google-services.json`. Rotate any leaked keys.
-
----
-
-## License
-
-MIT License
-
----
-
-Built by **Daniel DaCool** — [github.com/DanielDaCool](https://github.com/DanielDaCool)
+No license file is included yet, so all rights are reserved by default.
