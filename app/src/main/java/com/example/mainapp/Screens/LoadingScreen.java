@@ -30,10 +30,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 /**
- * Represents the LoadingScreen component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * The app's first screen. Loads teams, stats, and games from the internet,
+ * then opens the Login screen or the main screen for the user's role.
  */
 public class LoadingScreen extends AppCompatActivity {
 
@@ -45,8 +43,7 @@ public class LoadingScreen extends AppCompatActivity {
 
     @Override
 /**
- * Initializes the activity and prepares the screen components and data.
- * @param savedInstanceState parameter required for this method.
+ * Called when the activity starts. Sets up the loading screen and begins loading data.
  */
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -99,7 +96,7 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the showNoInternetState operation.
+ * Hides the loading spinner and shows the "no internet" screen with a retry button.
  */
     private void showNoInternetState() {
         progressBar.setVisibility(View.GONE);
@@ -112,7 +109,7 @@ public class LoadingScreen extends AppCompatActivity {
 
 
 /**
- * Executes the logic associated with the loadStep1_TBATeams operation.
+ * Loads the teams at the current event from The Blue Alliance API.
  */
     private void loadStep1_TBATeams() {
         setProgress(10, "טוען  מידע...");
@@ -121,8 +118,7 @@ public class LoadingScreen extends AppCompatActivity {
                     new TBAApiManager.TeamCallback() {
                         @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param teams parameter required for this method.
+ * Called when the teams load. Saves them to the cache and loads team stats.
  */
                         public void onSuccess(ArrayList<Team> teams) {
                             AppCache.getInstance().setTeamsAtEvent(teams.toArray(new Team[0]));
@@ -131,8 +127,7 @@ public class LoadingScreen extends AppCompatActivity {
 
                         @Override
 /**
- * Executes the logic associated with the onError operation.
- * @param e parameter required for this method.
+ * Called if loading teams fails. Skips to the next load step anyway.
  */
                         public void onError(Exception e) {
                             loadStep2_TeamStats();
@@ -147,15 +142,14 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadStep2_TeamStats operation.
+ * Loads all teams' stats from the database and counts the total games played.
  */
     private void loadStep2_TeamStats() {
         setProgressWithoutText(30);
         DataHelper.getInstance().readAllTeamStats(new DataHelper.DataCallback<ArrayList<TeamStats>>() {
             @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param data parameter required for this method.
+ * Called when all team stats load. Saves them and the total game count.
  */
             public void onSuccess(ArrayList<TeamStats> data) {
                 AppCache.getInstance().setAllTeamStats(data);
@@ -168,8 +162,7 @@ public class LoadingScreen extends AppCompatActivity {
 
             @Override
 /**
- * Executes the logic associated with the onFailure operation.
- * @param error parameter required for this method.
+ * Called if loading stats fails. Skips to the next load step anyway.
  */
             public void onFailure(String error) {
                 loadStep3_TeamCount();
@@ -178,7 +171,7 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadStep3_TeamCount operation.
+ * Counts how many teams exist and saves that count to the cache.
  */
     private void loadStep3_TeamCount() {
         setProgressWithoutText(50);
@@ -189,7 +182,7 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadStep4_Games operation.
+ * Loads the current event's games from The Blue Alliance API.
  */
     private void loadStep4_Games() {
         setProgressWithoutText(65);
@@ -197,8 +190,7 @@ public class LoadingScreen extends AppCompatActivity {
                 new TBAApiManager.GameCallback() {
                     @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param games parameter required for this method.
+ * Called when the games load. Saves them to the cache.
  */
                     public void onSuccess(ArrayList<Game> games) {
                         AppCache.getInstance().setGamesList(games);
@@ -207,8 +199,7 @@ public class LoadingScreen extends AppCompatActivity {
 
                     @Override
 /**
- * Executes the logic associated with the onError operation.
- * @param e parameter required for this method.
+ * Called if loading games fails. Skips to the next load step anyway.
  */
                     public void onError(Exception e) {
                         loadStep5_IsraeliTeams();
@@ -218,15 +209,14 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadStep5_IsraeliTeams operation.
+ * Loads the list of Israeli teams from The Blue Alliance API.
  */
     private void loadStep5_IsraeliTeams() {
         setProgressWithoutText(80);
         TBAApiManager.getInstance().getIsraeliTeams(new TBAApiManager.TeamCallback() {
             @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param teams parameter required for this method.
+ * Called when Israeli teams load. Saves them and initializes team records.
  */
             public void onSuccess(ArrayList<Team> teams) {
                 AppCache.getInstance().setIsraeliTeams(teams);
@@ -235,8 +225,7 @@ public class LoadingScreen extends AppCompatActivity {
 
             @Override
 /**
- * Executes the logic associated with the onError operation.
- * @param e parameter required for this method.
+ * Called if loading Israeli teams fails. Does nothing here.
  */
             public void onError(Exception e) {
 
@@ -245,8 +234,7 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadStep6_InitTeams operation.
- * @param teams parameter required for this method.
+ * Creates a database record for each Israeli team that does not have one yet.
  */
     private void loadStep6_InitTeams(ArrayList<Team> teams) {
         setProgressWithoutText(90);
@@ -261,17 +249,14 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the setProgressWithoutText operation.
- * @param percent parameter required for this method.
+ * Keeps the current status text but updates only the progress bar percent.
  */
     private void setProgressWithoutText(int percent) {
         setProgress(percent, tvStatus.getText().toString());
     }
 
 /**
- * Executes the logic associated with the setProgress operation.
- * @param percent parameter required for this method.
- * @param message parameter required for this method.
+ * Updates the progress bar and shows the given percent and message on screen.
  */
     private void setProgress(int percent, String message) {
         runOnUiThread(() -> {
@@ -282,7 +267,7 @@ public class LoadingScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the navigateNext operation.
+ * Opens the screen for the user's role: Login if not logged in, Admin or Scouter main screen otherwise.
  */
     private void navigateNext() {
         if (!prefs.isUserLoggedIn()) {

@@ -30,8 +30,8 @@ public class SignupScreen extends AppCompatActivity {
 
     @Override
 /**
- * Initializes the activity and prepares the screen components and data.
- * @param savedInstanceState parameter required for this method.
+ * Sets up the signup UI, field validation, and the signup button click handler.
+ * @param savedInstanceState the saved activity state.
  */
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -57,8 +57,20 @@ public class SignupScreen extends AppCompatActivity {
                 return;
             }
 
-            if (password.length() < 6) {
-                Toast.makeText(context, "הסיסמא חייבת להכיל לפחות 6 תווים", Toast.LENGTH_SHORT).show();
+            if (password.length() < 8) {
+                Toast.makeText(context, "הסיסמא חייבת להכיל לפחות 8 תווים", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            boolean hasDigit   = false;
+            boolean hasLetter  = false;
+            for (int i = 0; i < password.length(); i++) {
+                char c = password.charAt(i);
+                if (Character.isDigit(c))   hasDigit = true;
+                if (Character.isLetter(c))  hasLetter = true;
+            }
+            if (!hasDigit || !hasLetter) {
+                Toast.makeText(context, "הסיסמא חייבת להכיל ספרה ואות לפחות", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -77,10 +89,6 @@ public class SignupScreen extends AppCompatActivity {
 
             DataHelper.getInstance().registerUser(fullName, email, password, new DataHelper.DataCallback<User>() {
                 @Override
-/**
- * Executes the logic associated with the onSuccess operation.
- * @param user parameter required for this method.
- */
                 public void onSuccess(User user) {
                     runOnUiThread(() -> {
                         Toast.makeText(context,
@@ -91,10 +99,6 @@ public class SignupScreen extends AppCompatActivity {
                 }
 
                 @Override
-/**
- * Executes the logic associated with the onFailure operation.
- * @param error parameter required for this method.
- */
                 public void onFailure(String error) {
                     runOnUiThread(() -> {
                         btnSignup.setEnabled(true);
@@ -114,7 +118,7 @@ public class SignupScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Initializes all signup form views (fields, buttons, links).
  */
     private void init() {
         etFullName       = findViewById(R.id.etFullName);

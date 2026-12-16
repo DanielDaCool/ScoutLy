@@ -60,8 +60,7 @@ public class TeamProfileActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadTeamProfile operation.
- * @param teamNumber parameter required for this method.
+ * Loads a team's stats from the database by team number and shows its profile.
  */
     private void loadTeamProfile(int teamNumber) {
         progressBar.setVisibility(View.VISIBLE);
@@ -86,8 +85,7 @@ public class TeamProfileActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the displayTeamProfile operation.
- * @param stats parameter required for this method.
+ * Shows the team's summary stats and its game history list.
  */
     private void displayTeamProfile(TeamStats stats) {
         Team team = stats.getTeam();
@@ -120,9 +118,7 @@ public class TeamProfileActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the calculateClimbRate operation.
- * @param games parameter required for this method.
- * @return the value produced by this method.
+ * Returns the percent of games where this team climbed (HIGH or LOW).
  */
     private int calculateClimbRate(List<TeamAtGame> games) {
         if (games == null || games.isEmpty()) return 0;
@@ -143,7 +139,7 @@ public class TeamProfileActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Finds all screen views by ID and sets up the game history list.
  */
     private void init() {
         tvBack        = findViewById(R.id.tvBack);

@@ -20,25 +20,22 @@ public class Assignment {
     }
 
 /**
- * Executes the logic associated with the getGameNumber operation.
- * @return the value produced by this method.
+ * Returns the game number.
  */
     public int getGameNumber()  { return gameNumber; }
 /**
- * Executes the logic associated with the getTeamNumber operation.
- * @return the value produced by this method.
+ * Returns the team number.
  */
     public int getTeamNumber()  { return teamNumber; }
 /**
- * Executes the logic associated with the getKey operation.
- * @return the value produced by this method.
+ * Returns the assignment key in gameNumber-teamNumber format.
  */
     public String getKey()      { return key; }
 
 
 /**
- * Executes the logic associated with the setTeamNumber operation.
- * @param teamNumber parameter required for this method.
+ * Sets the team number and updates the assignment key.
+ * @param teamNumber the new team number.
  */
     public void setTeamNumber(int teamNumber) {
         this.teamNumber = teamNumber;

@@ -20,10 +20,7 @@ import java.util.Set;
 
 
 /**
- * Represents the TBAApiManager component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * Fetches data from The Blue Alliance (TBA) API, such as event teams and matches, for the scouting app.
  */
 public class TBAApiManager {
 
@@ -44,9 +41,9 @@ public class TBAApiManager {
     }
 
 /**
- * Executes the logic associated with the fetchData operation.
- * @param endpoint parameter required for this method.
- * @return the value produced by this method.
+ * Fetches data from the TBA API for the given endpoint and returns the response body as a string.
+ * @param endpoint the API path to request, such as "/event/2024/teams/simple".
+ * @return the raw JSON response from the TBA API.
  */
     private String fetchData(String endpoint) throws IOException {
         Request request = new Request.Builder()
@@ -65,9 +62,9 @@ public class TBAApiManager {
 
 
 /**
- * Executes the logic associated with the getEventTeams operation.
- * @param eventKey parameter required for this method.
- * @param callback parameter required for this method.
+ * Fetches the teams competing at a given event and returns them sorted by team number through a callback.
+ * @param eventKey the event to look up teams for.
+ * @param callback called with the list of teams on success, or an error on failure.
  */
     public void getEventTeams(EVENTS eventKey, TeamCallback callback) throws IOException, JSONException {
         ArrayList<Team> teams = new ArrayList<Team>();
@@ -98,9 +95,9 @@ public class TBAApiManager {
 
     }
 /**
- * Executes the logic associated with the getEventGames operation.
- * @param eventKey parameter required for this method.
- * @param callback parameter required for this method.
+ * Fetches the qualification matches for a given event, parses them into games, sorts them by match number, and returns them through a callback.
+ * @param eventKey the event to look up matches for.
+ * @param callback called with the list of games on success, or an error on failure.
  */
     public void getEventGames(EVENTS eventKey, GameCallback callback) {
         new Thread(() -> {
@@ -150,8 +147,8 @@ public class TBAApiManager {
 
 
 /**
- * Executes the logic associated with the getIsraeliTeams operation.
- * @param callback parameter required for this method.
+ * Fetches teams from all Israeli district events, combines them without duplicates, and returns them through a callback.
+ * @param callback called with the list of Israeli teams on success, or an error on failure.
  */
     public void getIsraeliTeams(TeamCallback callback) {
         new Thread(()->{

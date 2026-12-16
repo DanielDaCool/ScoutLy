@@ -40,8 +40,9 @@ public class PredictionScreen extends AppCompatActivity {
         viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
             @Override
 /**
- * Executes the logic associated with the onPageSelected operation.
- * @param position parameter required for this method.
+ * Updates the header and tab colors when the user swipes between
+ * the game prediction and manual prediction tabs.
+ * @param position the newly selected tab position.
  */
             public void onPageSelected(int position) {
                 if (position == 0) {

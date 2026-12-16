@@ -20,24 +20,22 @@ public class Team implements Serializable {
     }
 
 /**
- * Executes the logic associated with the getTeamNumber operation.
- * @return the value produced by this method.
+ * Returns the team number.
  */
     public int getTeamNumber() {
         return teamNumber;
     }
 
 /**
- * Executes the logic associated with the setTeamNumber operation.
- * @param teamNumber parameter required for this method.
+ * Sets the team number.
+ * @param teamNumber the new team number.
  */
     public void setTeamNumber(int teamNumber) {
         this.teamNumber = teamNumber;
     }
 
 /**
- * Executes the logic associated with the getTeamName operation.
- * @return the value produced by this method.
+ * Returns the team name.
  */
     public String getTeamName() {
         return teamName;

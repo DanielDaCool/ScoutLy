@@ -32,8 +32,8 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
     }
 
 /**
- * Executes the logic associated with the setOnItemClickListener operation.
- * @param listener parameter required for this method.
+ * Sets the listener that runs when a game row is tapped.
+ * @param listener the listener to call on a tap.
  */
     public void setOnItemClickListener(OnItemClickListener listener) {
         this.listener = listener;
@@ -42,10 +42,10 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
     @NonNull
     @Override
 /**
- * Creates and inflates a new RecyclerView item layout.
- * @param parent parameter required for this method.
- * @param viewType parameter required for this method.
- * @return the value produced by this method.
+ * Inflates the layout for one game row.
+ * @param parent the view group the row goes into.
+ * @param viewType the type of view to create.
+ * @return a holder for the new game row.
  */
     public GameViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
@@ -55,9 +55,10 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
 
     @Override
 /**
- * Binds data from the current item into the RecyclerView row.
- * @param holder parameter required for this method.
- * @param position parameter required for this method.
+ * Fills one game row with that game's title and description,
+ * and sets up the tap listener.
+ * @param holder the row view holder to fill.
+ * @param position the position of the game in the list.
  */
     public void onBindViewHolder(@NonNull GameViewHolder holder, int position) {
         Game game = games.get(position);
@@ -66,8 +67,8 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
 
     @Override
 /**
- * Returns the number of items displayed by the adapter.
- * @return the value produced by this method.
+ * Returns how many games are in the list.
+ * @return the number of games shown.
  */
     public int getItemCount() {
         return games.size();
@@ -84,9 +85,10 @@ public class GameAdapter extends RecyclerView.Adapter<GameAdapter.GameViewHolder
         }
 
 /**
- * Executes the logic associated with the bind operation.
- * @param game parameter required for this method.
- * @param position parameter required for this method.
+ * Fills a game row with that game's title and description,
+ * and sets up the tap listener.
+ * @param game the game to show.
+ * @param position the position of the game in the list.
  */
         public void bind(Game game, int position) {
             gameTitle.setText(game.getGameTitle());

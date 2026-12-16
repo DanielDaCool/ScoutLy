@@ -23,9 +23,10 @@ public class PredictionPageAdapter extends FragmentStateAdapter {
     @NonNull
     @Override
 /**
- * Executes the logic associated with the createFragment operation.
- * @param position parameter required for this method.
- * @return the value produced by this method.
+ * Returns the fragment for the given page position.
+ * Position 0 is game prediction; position 1 is manual prediction.
+ * @param position the page position.
+ * @return the fragment to show on that page.
  */
     public Fragment createFragment(int position) {
         if (position == 0) {
@@ -37,8 +38,8 @@ public class PredictionPageAdapter extends FragmentStateAdapter {
 
     @Override
 /**
- * Returns the number of items displayed by the adapter.
- * @return the value produced by this method.
+ * Returns the number of pages in the view pager.
+ * @return always 2 (game prediction and manual prediction).
  */
     public int getItemCount() {
         return 2;

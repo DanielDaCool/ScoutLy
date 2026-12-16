@@ -26,10 +26,8 @@ import com.example.mainapp.Utils.TeamUtils.TeamStats;
 import java.util.ArrayList;
 
 /**
- * Represents the TeamStatsActivity component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * Shows a list of all teams' stats, sorted by team number, average points,
+ * or average game pieces. Includes a search box to filter to one team.
  */
 public class TeamStatsActivity extends AppCompatActivity {
 
@@ -71,8 +69,8 @@ public class TeamStatsActivity extends AppCompatActivity {
         DataHelper.getInstance().getUpdatedTeamsStats(new DataHelper.DataCallback<ArrayList<TeamStats>>() {
             @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param fresh parameter required for this method.
+ * Called when fresh team stats arrive from the database. Updates the cache
+ * and re-sorts the list.
  */
             public void onSuccess(ArrayList<TeamStats> fresh) {
                 AppCache.getInstance().setAllTeamStats(fresh);
@@ -83,15 +81,15 @@ public class TeamStatsActivity extends AppCompatActivity {
             }
             @Override
 /**
- * Executes the logic associated with the onFailure operation.
- * @param error parameter required for this method.
+ * Called if loading fresh stats fails. Does nothing (keeps the cached data).
  */
             public void onFailure(String error) {}
         });
     }
 
 /**
- * Executes the logic associated with the setupSortButton operation.
+ * Lets the user pick how to sort the teams list: by team number,
+ * average points, or average game pieces.
  */
     private void setupSortButton() {
         btnSort.setOnClickListener(v -> {
@@ -114,7 +112,7 @@ public class TeamStatsActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the sortAndRefresh operation.
+ * Re-sorts the teams list by the current sort type and updates the screen.
  */
     private void sortAndRefresh() {
         ArrayList<TeamStats> stats = AppCache.getInstance().getAllTeamStats();
@@ -142,7 +140,7 @@ public class TeamStatsActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the addFilterSearchTeam operation.
+ * Lets the user type a team number to filter the list down to that team.
  */
     private void addFilterSearchTeam() {
         editText.setOnEditorActionListener((v, actionId, event) -> {
@@ -172,16 +170,14 @@ public class TeamStatsActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the showFilteredTeam operation.
- * @param teamNumber parameter required for this method.
+ * Loads one team's stats by number and shows only that team in the list.
  */
     private void showFilteredTeam(int teamNumber) {
         DataHelper.getInstance().readTeamStats(Integer.toString(teamNumber),
                 new DataHelper.DataCallback<TeamStats>() {
                     @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param data parameter required for this method.
+ * Called when one team's stats are loaded. Shows only that team in the list.
  */
                     public void onSuccess(TeamStats data) {
                         ArrayList<TeamStats> filtered = new ArrayList<>();
@@ -190,8 +186,7 @@ public class TeamStatsActivity extends AppCompatActivity {
                     }
                     @Override
 /**
- * Executes the logic associated with the onFailure operation.
- * @param error parameter required for this method.
+ * Called if that team is not found. Shows a toast and restores the full list.
  */
                     public void onFailure(String error) {
                         runOnUiThread(() -> {
@@ -204,8 +199,7 @@ public class TeamStatsActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the updateUI operation.
- * @param newStats parameter required for this method.
+ * Updates the list adapter with a new set of team stats and refreshes the screen.
  */
     private void updateUI(ArrayList<TeamStats> newStats) {
         adapter.updateData(newStats);
@@ -213,7 +207,7 @@ public class TeamStatsActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Finds the screen views and sets up the list adapter.
  */
     private void init() {
         context = TeamStatsActivity.this;

@@ -44,24 +44,22 @@ public class TeamAtGame implements Serializable {
     }
 
 /**
- * Executes the logic associated with the getTeam operation.
- * @return the value produced by this method.
+ * Returns the team that played in this game.
  */
     public Team getTeam() {
         return this.team;
     }
 
 /**
- * Executes the logic associated with the setTeam operation.
- * @param team parameter required for this method.
+ * Sets the team that played in this game.
+ * @param team the team.
  */
     public void setTeam(Team team) {
         this.team = team;
     }
 
 /**
- * Executes the logic associated with the getGameID operation.
- * @return the value produced by this method.
+ * Returns the ID of this game.
  */
     public int getGameID() {
         return this.gameID;
@@ -69,8 +67,7 @@ public class TeamAtGame implements Serializable {
 
 
 /**
- * Executes the logic associated with the getGamePiecesScored operation.
- * @return the value produced by this method.
+ * Returns the list of game pieces scored in this game.
  */
     public List<GamePieceScore> getGamePiecesScored() {
         return this.gamePiecesScored;
@@ -83,23 +80,22 @@ public class TeamAtGame implements Serializable {
 
 
 /**
- * Executes the logic associated with the setClimb operation.
- * @param c parameter required for this method.
+ * Sets the climb result for this game.
+ * @param c the climb result.
  */
     public void setClimb(Climb c){
         this.climb = c;
     }
 /**
- * Executes the logic associated with the getClimb operation.
- * @return the value produced by this method.
+ * Returns the climb result for this game.
  */
     public Climb getClimb(){return this.climb;}
 
 
 /**
- * Executes the logic associated with the addGamePieceScored operation.
- * @param gamePiece parameter required for this method.
- * @param isScoredInAuto parameter required for this method.
+ * Records a game piece scored in this game and updates the piece count.
+ * @param gamePiece the piece that was scored.
+ * @param isScoredInAuto true if scored in auto, false if in teleop.
  */
     public void addGamePieceScored(GamePiece gamePiece, Boolean isScoredInAuto) {
         if (this.gamePiecesScored == null) {
@@ -122,8 +118,7 @@ public class TeamAtGame implements Serializable {
 
     @Exclude
 /**
- * Executes the logic associated with the calculatePoints operation.
- * @return the value produced by this method.
+ * Returns the total points for this game, including climb points.
  */
     public int calculatePoints() {
         if (gamePiecesScored == null || gamePiecesScored.isEmpty()) {
@@ -145,8 +140,7 @@ public class TeamAtGame implements Serializable {
         }
 
 /**
- * Executes the logic associated with the getPoints operation.
- * @return the value produced by this method.
+ * Returns the points for this scored game piece, using auto or teleop value.
  */
         public int getPoints(){
             GamePiece piece = GamePiece.valueOf(this.piece);
@@ -163,8 +157,7 @@ public class TeamAtGame implements Serializable {
         }
 
 /**
- * Executes the logic associated with the getPiece operation.
- * @return the value produced by this method.
+ * Returns the name of this scored game piece.
  */
         public String getPiece() {
             return piece;
@@ -172,8 +165,7 @@ public class TeamAtGame implements Serializable {
 
 
 /**
- * Executes the logic associated with the isInAuto operation.
- * @return the value produced by this method.
+ * Returns true if this game piece was scored in auto.
  */
         public boolean isInAuto() {
             return inAuto;

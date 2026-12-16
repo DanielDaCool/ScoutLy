@@ -33,14 +33,14 @@ public class ScouterAdapter extends RecyclerView.Adapter<ScouterAdapter.ScouterV
     public ScouterAdapter(ArrayList<User> scouters) { this.scouters = scouters; }
 
 /**
- * Executes the logic associated with the setOnScouterClickListener operation.
- * @param l parameter required for this method.
+ * Sets the listener that runs when a scouter row is tapped.
+ * @param l the listener to call on a tap.
  */
     public void setOnScouterClickListener(OnScouterClickListener l) { this.listener = l; }
 
 /**
- * Executes the logic associated with the updateData operation.
- * @param newList parameter required for this method.
+ * Replaces the list of scouters and refreshes the list on screen.
+ * @param newList the new list of scouters to show.
  */
     public void updateData(ArrayList<User> newList) {
         this.scouters = newList;
@@ -48,9 +48,9 @@ public class ScouterAdapter extends RecyclerView.Adapter<ScouterAdapter.ScouterV
     }
 
 /**
- * Executes the logic associated with the setPendingCount operation.
- * @param userId parameter required for this method.
- * @param count parameter required for this method.
+ * Stores how many open tasks a scouter has and refreshes the list on screen.
+ * @param userId the scouter's id.
+ * @param count the number of open tasks.
  */
     public void setPendingCount(String userId, int count) {
         pendingCounts.put(userId, count);
@@ -59,10 +59,10 @@ public class ScouterAdapter extends RecyclerView.Adapter<ScouterAdapter.ScouterV
 
     @NonNull @Override
 /**
- * Creates and inflates a new RecyclerView item layout.
- * @param parent parameter required for this method.
- * @param viewType parameter required for this method.
- * @return the value produced by this method.
+ * Inflates the layout for one scouter row.
+ * @param parent the view group the row goes into.
+ * @param viewType the type of view to create.
+ * @return a holder for the new scouter row.
  */
     public ScouterViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
@@ -72,9 +72,10 @@ public class ScouterAdapter extends RecyclerView.Adapter<ScouterAdapter.ScouterV
 
     @Override
 /**
- * Binds data from the current item into the RecyclerView row.
- * @param holder parameter required for this method.
- * @param position parameter required for this method.
+ * Fills one scouter row with the scouter's name and email,
+ * then shows their open task count.
+ * @param holder the row view holder to fill.
+ * @param position the position of the scouter in the list.
  */
     public void onBindViewHolder(@NonNull ScouterViewHolder holder, int position) {
         User scouter = scouters.get(position);
@@ -99,8 +100,9 @@ public class ScouterAdapter extends RecyclerView.Adapter<ScouterAdapter.ScouterV
         }
 
 /**
- * Executes the logic associated with the bind operation.
- * @param scouter parameter required for this method.
+ * Fills a scouter row with that scouter's name and email,
+ * and sets up the tap listener.
+ * @param scouter the scouter to show.
  */
         public void bind(User scouter) {
             tvName.setText(scouter.getFullName());

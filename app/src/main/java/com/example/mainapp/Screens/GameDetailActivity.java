@@ -15,10 +15,8 @@ import com.example.mainapp.Utils.TeamUtils.TeamStats;
 import java.util.concurrent.CountDownLatch;
 
 /**
- * Represents the GameDetailActivity component in the application.
- * <p>
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * Shows the details of one game: the six teams (red and blue alliances)
+ * and each team's average points, climb rate, height, and games played.
  */
 public class GameDetailActivity extends AppCompatActivity {
 
@@ -75,7 +73,7 @@ public class GameDetailActivity extends AppCompatActivity {
     }
 
     /**
-     * Executes the logic associated with the loadAllTeamData operation.
+     * Loads stats for all six teams in the game and shows each team's data.
      */
     private void loadAllTeamData() {
         progressBar.setVisibility(View.VISIBLE);
@@ -166,7 +164,7 @@ public class GameDetailActivity extends AppCompatActivity {
     }
 
     /**
-     * Executes the logic associated with the init operation.
+     * Finds all the screen's text views and the progress bar by their IDs.
      */
     private void init() {
         tvGameTitle = findViewById(R.id.tvGameTitle);

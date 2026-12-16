@@ -33,10 +33,10 @@ public class TeamStatsAdapter extends RecyclerView.Adapter<TeamStatsAdapter.Team
     @NonNull
     @Override
 /**
- * Creates and inflates a new RecyclerView item layout.
- * @param parent parameter required for this method.
- * @param viewType parameter required for this method.
- * @return the value produced by this method.
+ * Inflates the layout for one team stats row.
+ * @param parent the view group the row goes into.
+ * @param viewType the type of view to create.
+ * @return a holder for the new team stats row.
  */
     public TeamStatsViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         context = parent.getContext();
@@ -46,9 +46,10 @@ public class TeamStatsAdapter extends RecyclerView.Adapter<TeamStatsAdapter.Team
 
     @Override
 /**
- * Binds data from the current item into the RecyclerView row.
- * @param holder parameter required for this method.
- * @param position parameter required for this method.
+ * Fills one team stats row with that team's averages and top piece,
+ * and opens the team profile when the row is tapped.
+ * @param holder the row view holder to fill.
+ * @param position the position of the team in the list.
  */
     public void onBindViewHolder(@NonNull TeamStatsViewHolder holder, int position) {
         TeamStats curTeamStats = teamStats.get(position);
@@ -83,16 +84,16 @@ public class TeamStatsAdapter extends RecyclerView.Adapter<TeamStatsAdapter.Team
 
     @Override
 /**
- * Returns the number of items displayed by the adapter.
- * @return the value produced by this method.
+ * Returns how many teams are in the list.
+ * @return the number of teams shown.
  */
     public int getItemCount() {
         return teamStats.size();
     }
 
 /**
- * Executes the logic associated with the updateData operation.
- * @param newData parameter required for this method.
+ * Replaces the team stats list and refreshes the list on screen.
+ * @param newData the new list of team stats to show.
  */
     public void updateData(ArrayList<TeamStats> newData) {
         this.teamStats = newData;

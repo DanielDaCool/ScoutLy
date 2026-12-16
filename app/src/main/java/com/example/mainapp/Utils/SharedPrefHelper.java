@@ -7,10 +7,7 @@ import com.example.mainapp.TBAHelpers.EVENTS;
 import com.example.mainapp.Utils.DatabaseUtils.UserRole;
 
 /**
- * Represents the SharedPrefHelper component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * Saves and reads user login info, district, and app launch state in shared preferences.
  */
 public class SharedPrefHelper {
 
@@ -39,11 +36,11 @@ public class SharedPrefHelper {
 
 
 /**
- * Executes the logic associated with the saveUser operation.
- * @param fullName parameter required for this method.
- * @param email parameter required for this method.
- * @param userId parameter required for this method.
- * @param role parameter required for this method.
+ * Saves the logged-in user's full name, email, ID, and role, and marks the user as logged in.
+ * @param fullName the user's full name.
+ * @param email the user's email address.
+ * @param userId the user's ID.
+ * @param role the user's role.
  */
     public void saveUser(String fullName, String email, String userId, UserRole role) {
         editor.putString(KEY_FULL_NAME, fullName);
@@ -55,7 +52,7 @@ public class SharedPrefHelper {
     }
 
 /**
- * Executes the logic associated with the logout operation.
+ * Logs the user out by clearing saved user info and marking the user as logged out.
  */
     public void logout() {
         editor.putString(KEY_FULL_NAME, "");
@@ -69,8 +66,8 @@ public class SharedPrefHelper {
 
 
 /**
- * Executes the logic associated with the saveDistrict operation.
- * @param district parameter required for this method.
+ * Saves the selected district to shared preferences.
+ * @param district the district to save.
  */
     public void saveDistrict(EVENTS district) {
         editor.putString(KEY_DISTRICT, district.name());
@@ -78,8 +75,8 @@ public class SharedPrefHelper {
     }
 
 /**
- * Executes the logic associated with the getCurrentDistrict operation.
- * @return the value produced by this method.
+ * Returns the currently saved district, or null if no district is set.
+ * @return the saved district, or null.
  */
     public EVENTS getCurrentDistrict() {
         String d = prefs.getString(KEY_DISTRICT, null);
@@ -90,15 +87,15 @@ public class SharedPrefHelper {
 
 
 /**
- * Executes the logic associated with the hasLaunchedBefore operation.
- * @return the value produced by this method.
+ * Returns true if the app has been launched before, false otherwise.
+ * @return true if the app has launched before.
  */
     public boolean hasLaunchedBefore() {
         return prefs.getBoolean(KEY_HAS_LAUNCHED, false);
     }
 
 /**
- * Executes the logic associated with the markHasLaunched operation.
+ * Marks that the app has been launched at least once.
  */
     public void markHasLaunched() {
         editor.putBoolean(KEY_HAS_LAUNCHED, true);
@@ -107,34 +104,34 @@ public class SharedPrefHelper {
 
 
 /**
- * Executes the logic associated with the isUserLoggedIn operation.
- * @return the value produced by this method.
+ * Returns true if a user is currently logged in, false otherwise.
+ * @return true if logged in.
  */
     public boolean isUserLoggedIn() { return prefs.getBoolean(KEY_IS_LOGGED_IN, false); }
 /**
- * Executes the logic associated with the getFullName operation.
- * @return the value produced by this method.
+ * Returns the logged-in user's full name, or the Hebrew word for "user" if no one is logged in.
+ * @return the user's full name.
  */
     public String getFullName()     { return isUserLoggedIn() ? prefs.getString(KEY_FULL_NAME, "") : "משתמש"; }
 /**
- * Executes the logic associated with the getFirstName operation.
- * @return the value produced by this method.
+ * Returns the first word of the user's full name.
+ * @return the user's first name.
  */
     public String getFirstName()    { return getFullName().split(" ", 2)[0]; }
 /**
- * Executes the logic associated with the getEmail operation.
- * @return the value produced by this method.
+ * Returns the logged-in user's email address.
+ * @return the user's email.
  */
     public String getEmail()        { return prefs.getString(KEY_EMAIL, ""); }
 /**
- * Executes the logic associated with the getUserId operation.
- * @return the value produced by this method.
+ * Returns the logged-in user's ID.
+ * @return the user's ID.
  */
     public String getUserId()       { return prefs.getString(KEY_USER_ID, ""); }
 
 /**
- * Executes the logic associated with the getRole operation.
- * @return the value produced by this method.
+ * Returns the logged-in user's role, defaulting to SCOUTER if none is set.
+ * @return the user's role.
  */
     public UserRole getRole() {
         try { return UserRole.valueOf(prefs.getString(KEY_ROLE, UserRole.SCOUTER.name())); }
@@ -142,8 +139,8 @@ public class SharedPrefHelper {
     }
 
 /**
- * Executes the logic associated with the isAdmin operation.
- * @return the value produced by this method.
+ * Returns true if the logged-in user's role is ADMIN, false otherwise.
+ * @return true if the user is an admin.
  */
     public boolean isAdmin() { return getRole() == UserRole.ADMIN; }
 }

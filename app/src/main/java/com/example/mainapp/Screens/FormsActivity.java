@@ -52,8 +52,9 @@ public class FormsActivity extends AppCompatActivity {
 
     @Override
 /**
- * Initializes the activity and prepares the screen components and data.
- * @param savedInstanceState parameter required for this method.
+ * Sets up the scouting form fields, reads any assignment passed via the Intent,
+ * and attaches the save button click handler.
+ * @param savedInstanceState the saved activity state.
  */
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -151,6 +152,64 @@ public class FormsActivity extends AppCompatActivity {
      * @param teamAtGame The data object containing the team's performance in this specific game.
      */
     private void saveToFirebase(Team t, int gameNum, TeamAtGame teamAtGame) {
+        String currentUserId = DataHelper.getInstance().getCurrentUserId();
+
+        // If the form was opened from an assignment, enforce that this authenticated user
+        // actually owns that assignment. Intent extras (assignmentKey/teamNumber/gameNumber/
+        // districtKey) are forgeable, so we verify ownership server-side before writing.
+        if (assignmentKey != null) {
+            if (currentUserId == null || currentUserId.isEmpty() || assignmentDistrict == null) {
+                runOnUiThread(() -> {
+                    progressBar.setVisibility(GONE);
+                    sendBtn.setEnabled(true);
+                    Toast.makeText(context, "לא ניתן לאמת את הבעלות על המשימה", LENGTH_SHORT).show();
+                });
+                return;
+            }
+            DataHelper.getInstance().getAssignment(currentUserId, assignmentDistrict, assignmentKey,
+                    new DataHelper.DataCallback<Assignment>() {
+                        @Override
+                        public void onSuccess(Assignment assignment) {
+                            boolean matchesTeam = assignment.getTeamNumber() == t.getTeamNumber();
+                            boolean matchesGame = assignment.getGameNumber() == gameNum;
+                            if (matchesTeam && matchesGame) {
+                                // Ownership confirmed — write stats and mark the assignment complete.
+                                readAndPersist(t, gameNum, teamAtGame);
+                            } else {
+                                runOnUiThread(() -> {
+                                    progressBar.setVisibility(GONE);
+                                    sendBtn.setEnabled(true);
+                                    Toast.makeText(context,
+                                            "המשימה אינה תואמת לקבוצה או למשחק שבחרת",
+                                            LENGTH_SHORT).show();
+                                });
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(String error) {
+                            runOnUiThread(() -> {
+                                progressBar.setVisibility(GONE);
+                                sendBtn.setEnabled(true);
+                                Toast.makeText(context, "המשימה לא נמצאה או אינה שלך",
+                                        LENGTH_SHORT).show();
+                            });
+                        }
+                    });
+        } else {
+            // No assignment context — allow free-form scouting, but do not mark anything complete.
+            readAndPersist(t, gameNum, teamAtGame);
+        }
+    }
+
+    /**
+     * Reads existing team stats and persists the new scouting data to Firebase.
+     * Extracted from saveToFirebase so the assignment-ownership gate can reuse it.
+     * @param t The team being scouted.
+     * @param gameNum The match number.
+     * @param teamAtGame The performance data for this game.
+     */
+    private void readAndPersist(Team t, int gameNum, TeamAtGame teamAtGame) {
         DataHelper.getInstance().readTeamStats(Integer.toString(t.getTeamNumber()),
                 new DataHelper.DataCallback<TeamStats>() {
                     @Override
@@ -196,11 +255,19 @@ public class FormsActivity extends AppCompatActivity {
 
     /**
      * Marks a pending assignment as completed in the database.
+     * The userId is taken from Firebase Auth (the currently authenticated user), NOT from
+     * client-side SharedPreferences, so a scouter cannot complete another scouter's assignment
+     * by forging their prefs userId/district.
      * @param t The team that was scouted.
      * @param gameNum The match number that was scouted.
      */
     private void completeAssignment(Team t, int gameNum) {
-        String userId = SharedPrefHelper.getInstance(context).getUserId();
+        // Use the Firebase-authenticated UID, which the client cannot forge.
+        String userId = DataHelper.getInstance().getCurrentUserId();
+        if (userId == null || userId.isEmpty()) {
+            runOnUiThread(() -> onSaveSuccess());
+            return;
+        }
         if (assignmentDistrict == null) {
             runOnUiThread(() -> onSaveSuccess());
             return;
@@ -316,9 +383,8 @@ public class FormsActivity extends AppCompatActivity {
 
 
     /**
-     * Executes the logic associated with the checkClimb operation.
-     *
-     * @return the value produced by this method.
+     * Reads which climb radio button is checked and returns the corresponding Climb value.
+     * @return HIGH, LOW, FAILED, or DIDNT_TRY based on the selected radio button.
      */
     private Climb checkClimb() {
         int id = group.getCheckedRadioButtonId();
@@ -329,10 +395,9 @@ public class FormsActivity extends AppCompatActivity {
     }
 
     /**
-     * Executes the logic associated with the getInput operation.
-     *
-     * @param et parameter required for this method.
-     * @return the value produced by this method.
+     * Parses an EditText's text as an integer, returning 0 if it is empty or not a number.
+     * @param et the EditText to read
+     * @return the parsed integer, or 0 if parsing fails.
      */
     private int getInput(EditText et) {
         try {
@@ -343,7 +408,8 @@ public class FormsActivity extends AppCompatActivity {
     }
 
     /**
-     * Executes the logic associated with the clearForm operation.
+     * Clears all scouting form input fields and resets the climb radio group.
+     * Team/game numbers are kept when an assignment is active.
      */
     private void clearForm() {
         autoL1.setText("");
@@ -364,7 +430,7 @@ public class FormsActivity extends AppCompatActivity {
     }
 
     /**
-     * Executes the logic associated with the init operation.
+     * Finds all form views by ID and wires up the progress bar.
      */
     private void init() {
         autoL1 = findViewById(R.id.AutoL1Count);

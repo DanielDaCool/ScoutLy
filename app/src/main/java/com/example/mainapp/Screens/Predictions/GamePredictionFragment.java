@@ -50,9 +50,10 @@ public class GamePredictionFragment extends Fragment {
 
     @Override
 /**
- * Executes the logic associated with the onViewCreated operation.
- * @param view parameter required for this method.
- * @param savedInstanceState parameter required for this method.
+ * Sets up the game spinner, alliance text, and predict button.
+ * Picking a game shows its teams; tapping predict computes the winner.
+ * @param view the inflated layout for this fragment.
+ * @param savedInstanceState previously saved state, if any.
  */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -100,14 +101,14 @@ public class GamePredictionFragment extends Fragment {
     }
 
 /**
- * Executes the logic associated with the initGames operation.
+ * Downloads the list of games for the event.
  */
     private void initGames() {
         TBAApiManager.getInstance().getEventGames(Constants.DEFAULT_EVENT, new TBAApiManager.GameCallback() {
             @Override
 /**
- * Executes the logic associated with the onSuccess operation.
- * @param games parameter required for this method.
+ * Saves the downloaded list of games and refreshes the spinner on screen.
+ * @param games the list of games downloaded from the server.
  */
             public void onSuccess(ArrayList<Game> games) {
                 allGames = games;
@@ -115,15 +116,15 @@ public class GamePredictionFragment extends Fragment {
             }
             @Override
 /**
- * Executes the logic associated with the onError operation.
- * @param e parameter required for this method.
+ * Runs when downloading the games fails. Currently does nothing.
+ * @param e the error that occurred.
  */
             public void onError(Exception e) {}
         });
     }
 
 /**
- * Executes the logic associated with the initSpinner operation.
+ * Fills the game spinner with a "choose a game" choice and all game names.
  */
     private void initSpinner() {
         ArrayList<String> gameNames = new ArrayList<>();
@@ -138,17 +139,17 @@ public class GamePredictionFragment extends Fragment {
     }
 
 /**
- * Executes the logic associated with the onClickGame operation.
+ * Sets up the spinner so picking a game shows that game's two alliances.
  */
     private void onClickGame() {
         spinnerGames.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
 /**
- * Executes the logic associated with the onItemSelected operation.
- * @param parent parameter required for this method.
- * @param view parameter required for this method.
- * @param position parameter required for this method.
- * @param id parameter required for this method.
+ * Shows the red and blue alliance team numbers for the picked game.
+ * @param parent the spinner that was touched.
+ * @param view the selected row's view.
+ * @param position the position of the picked item.
+ * @param id the row id of the picked item.
  */
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 if (position > 0 && allGames != null) {
@@ -170,18 +171,19 @@ public class GamePredictionFragment extends Fragment {
             }
             @Override
 /**
- * Executes the logic associated with the onNothingSelected operation.
- * @param parent parameter required for this method.
+ * Runs when nothing is picked from the spinner. Currently does nothing.
+ * @param parent the spinner that was touched.
  */
             public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
 
 /**
- * Executes the logic associated with the getAllTeamAverages operation.
- * @param redTeams parameter required for this method.
- * @param blueTeams parameter required for this method.
- * @param callback parameter required for this method.
+ * Looks up each team's average score, then reports the red and blue
+ * alliance averages to the callback.
+ * @param redTeams the three teams on the red alliance.
+ * @param blueTeams the three teams on the blue alliance.
+ * @param callback receives the red and blue average scores.
  */
     private void getAllTeamAverages(Team[] redTeams, Team[] blueTeams, AllianceCallback callback) {
         CountDownLatch latch = new CountDownLatch(6);

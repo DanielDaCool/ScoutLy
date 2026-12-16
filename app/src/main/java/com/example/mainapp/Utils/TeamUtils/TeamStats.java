@@ -29,24 +29,22 @@ public class TeamStats implements Serializable {
     }
 
 /**
- * Executes the logic associated with the getTeam operation.
- * @return the value produced by this method.
+ * Returns the team this stat block belongs to.
  */
     public Team getTeam() {
         return this.team;
     }
 
 /**
- * Executes the logic associated with the setTeam operation.
- * @param t parameter required for this method.
+ * Sets the team this stat block belongs to.
+ * @param t the team.
  */
     public void setTeam(Team t) {
         this.team = t;
     }
 
 /**
- * Executes the logic associated with the getAllGames operation.
- * @return the value produced by this method.
+ * Returns the list of games this team played.
  */
     public List<TeamAtGame> getAllGames() {
         return this.allGames;
@@ -54,16 +52,15 @@ public class TeamStats implements Serializable {
 
 
 /**
- * Executes the logic associated with the addGame operation.
- * @param g parameter required for this method.
+ * Adds a played game to this team's list.
+ * @param g the game to add.
  */
     public void addGame(TeamAtGame g) {
         allGames.add(g);
     }
 
 /**
- * Executes the logic associated with the calculateAvgClimbPerGame operation.
- * @return the value produced by this method.
+ * Returns the average number of successful climbs per game.
  */
     public double calculateAvgClimbPerGame(){
         if (allGames == null || allGames.isEmpty()) {
@@ -77,8 +74,7 @@ public class TeamStats implements Serializable {
         return  (double) count / allGames.size();
     }
 /**
- * Executes the logic associated with the calculateAvgPoints operation.
- * @return the value produced by this method.
+ * Returns the average points scored per game.
  */
     public double calculateAvgPoints() {
         if (allGames == null || allGames.isEmpty()) {
@@ -92,16 +88,14 @@ public class TeamStats implements Serializable {
     }
 
 /**
- * Executes the logic associated with the getGamesPlayed operation.
- * @return the value produced by this method.
+ * Returns the number of games this team played.
  */
     public int getGamesPlayed() {
         return allGames == null ? 0 : allGames.size();
     }
 
 /**
- * Executes the logic associated with the getMostScoredGamePiece operation.
- * @return the value produced by this method.
+ * Returns the game piece this team scored most often.
  */
     public GamePiece getMostScoredGamePiece() {
         if (allGames == null || allGames.isEmpty()) {
@@ -112,8 +106,7 @@ public class TeamStats implements Serializable {
 
 
 /**
- * Executes the logic associated with the getAvgGamePieceCount operation.
- * @return the value produced by this method.
+ * Returns the average number of game pieces scored per game.
  */
     public double getAvgGamePieceCount() {
         if (allGames == null || allGames.isEmpty()) {

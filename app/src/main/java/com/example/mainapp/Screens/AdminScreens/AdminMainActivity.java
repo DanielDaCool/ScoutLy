@@ -27,10 +27,8 @@ import com.example.mainapp.Utils.TeamUtils.TeamStats;
 import java.util.ArrayList;
 
 /**
- * Represents the AdminMainActivity component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * The admin's home screen. Shows team and game counts, the admin's profile,
+ * and buttons to open predictions or the admin panel.
  */
 public class AdminMainActivity extends AppCompatActivity {
 
@@ -51,8 +49,8 @@ public class AdminMainActivity extends AppCompatActivity {
 
     @Override
 /**
- * Initializes the activity and prepares the screen components and data.
- * @param savedInstanceState parameter required for this method.
+ * Called when the activity starts. Checks the user is logged in and is an
+ * admin, then sets up the screen.
  */
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,7 +66,7 @@ public class AdminMainActivity extends AppCompatActivity {
         setupProfilePanel();
     }
 /**
- * Executes the logic associated with the checkAndHandleNonAuthenticatedUser operation.
+ * Sends the user to Login if they are not logged in, or to the scouter screen if not an admin.
  */
     private void checkAndHandleNonAuthenticatedUser(){
         if (!SharedPrefHelper.getInstance(context).isUserLoggedIn()) {
@@ -104,7 +102,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loadDashboardStats operation.
+ * Shows the team count and total games count on the dashboard.
  */
     private void loadDashboardStats() {
         AppCache cache = AppCache.getInstance();
@@ -113,7 +111,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the refreshCacheInBackground operation.
+ * Reloads all teams' stats in the background and updates the dashboard counts.
  */
     private void refreshCacheInBackground() {
         DataHelper.getInstance().readAllTeamStats(new DataHelper.DataCallback<ArrayList<TeamStats>>() {
@@ -132,7 +130,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the setupProfilePanel operation.
+ * Shows the admin's name, email, and role on the profile panel.
  */
     private void setupProfilePanel() {
         tvProfileName.setText(prefs.getFullName());
@@ -142,7 +140,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the setupBottomNav operation.
+ * Lets the user switch between the home, games, stats, and profile panels.
  */
     private void setupBottomNav() {
         bottomNav.setOnItemSelectedListener(item -> {
@@ -156,8 +154,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the showPanel operation.
- * @param panel parameter required for this method.
+ * Shows the given panel and hides the home and profile panels.
  */
     private void showPanel(View panel) {
         panelHome.setVisibility(View.GONE);
@@ -166,7 +163,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the setupButtons operation.
+ * Sets up the buttons: predictions, admin panel, and logout.
  */
     private void setupButtons() {
         btnPrediction.setOnClickListener(v ->
@@ -179,6 +176,7 @@ public class AdminMainActivity extends AppCompatActivity {
                         .setPositiveButton("כן", (d, w) -> {
                             DataHelper.getInstance().logoutUser();
                             prefs.logout();
+                            AppCache.getInstance().clear();
                             startActivity(new Intent(context, LoginScreen.class));
                             finish();
                         })
@@ -188,7 +186,7 @@ public class AdminMainActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Finds all screen views by ID and sets the welcome message.
  */
     private void init() {
         textViewWelcome = findViewById(R.id.textViewWelcome);

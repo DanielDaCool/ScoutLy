@@ -23,10 +23,7 @@ import com.example.mainapp.Utils.TeamUtils.TeamUtils;
 import java.util.ArrayList;
 
 /**
- * Represents the GamesListActivity component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * Shows a list of all games. Lets the user filter the list by team number.
  */
 public class GamesListActivity extends AppCompatActivity {
 
@@ -52,11 +49,9 @@ public class GamesListActivity extends AppCompatActivity {
         listFilter.setOnEditorActionListener(new TextView.OnEditorActionListener() {
             @Override
 /**
- * Executes the logic associated with the onEditorAction operation.
- * @param v parameter required for this method.
- * @param actionId parameter required for this method.
- * @param event parameter required for this method.
- * @return the value produced by this method.
+ * Called when the user presses Done on the filter keyboard. Filters games
+ * by the team number they typed, or restores the full list if empty.
+ * @return true if the event was handled.
  */
             public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
                 if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -88,7 +83,7 @@ public class GamesListActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the initGamesFromCache operation.
+ * Loads the cached games list into memory and shows it on screen.
  */
     private void initGamesFromCache(){
         gameList.clear();
@@ -100,8 +95,7 @@ public class GamesListActivity extends AppCompatActivity {
         gameAdapter.notifyDataSetChanged();
     }
 /**
- * Executes the logic associated with the showFilteredGames operation.
- * @param teamNumber parameter required for this method.
+ * Shows only the games that include the given team number.
  */
     private void showFilteredGames(int teamNumber){
         filteredGameList.clear();
@@ -114,7 +108,7 @@ public class GamesListActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Finds the screen views and creates the list adapters.
  */
     private void init(){
         recyclerView = findViewById(R.id.gamesList);
@@ -129,15 +123,13 @@ public class GamesListActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the setupRecyclerView operation.
+ * Sets up what happens when a game is tapped, then attaches the adapter to the list.
  */
     private void setupRecyclerView() {
         gameAdapter.setOnItemClickListener(new GameAdapter.OnItemClickListener() {
             @Override
 /**
- * Executes the logic associated with the onItemClick operation.
- * @param game parameter required for this method.
- * @param position parameter required for this method.
+ * Opens the GameDetail screen for the tapped game.
  */
             public void onItemClick(Game game, int position) {
                 Intent intent = new Intent(context, GameDetailActivity.class);

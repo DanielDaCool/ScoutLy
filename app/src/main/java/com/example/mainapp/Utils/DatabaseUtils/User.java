@@ -31,35 +31,30 @@ public class User {
     }
 
 /**
- * Executes the logic associated with the getFullName operation.
- * @return the value produced by this method.
+ * Returns the user's full name.
  */
     public String getFullName()  { return fullName; }
 /**
- * Executes the logic associated with the getEmail operation.
- * @return the value produced by this method.
+ * Returns the user's email address.
  */
     public String getEmail()     { return email; }
 /**
- * Executes the logic associated with the getRole operation.
- * @return the value produced by this method.
+ * Returns the user's role.
  */
     public UserRole getRole()    { return role; }
 /**
- * Executes the logic associated with the getUserId operation.
- * @return the value produced by this method.
+ * Returns the user's ID.
  */
     public String getUserId()    { return userId; }
 /**
- * Executes the logic associated with the setUserId operation.
- * @param userId parameter required for this method.
+ * Sets the user's ID.
+ * @param userId the new user ID.
  */
     public void setUserId(String userId)     { this.userId = userId; }
 
     @Exclude
 /**
- * Executes the logic associated with the isAdmin operation.
- * @return the value produced by this method.
+ * Returns true if the user is an admin.
  */
     public boolean isAdmin() {
         return role == UserRole.ADMIN;

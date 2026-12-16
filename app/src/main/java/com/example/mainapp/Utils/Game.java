@@ -24,31 +24,27 @@ public class Game {
 
 
 /**
- * Executes the logic associated with the getGameNumber operation.
- * @return the value produced by this method.
+ * Returns the game number.
  */
     public int getGameNumber() {
         return this.gameNumber;
     }
 
 /**
- * Executes the logic associated with the getBlueAlliance operation.
- * @return the value produced by this method.
+ * Returns the blue alliance teams.
  */
     public Team[] getBlueAlliance() {
         return this.blueAlliance;
     }
 
 /**
- * Executes the logic associated with the getRedAlliance operation.
- * @return the value produced by this method.
+ * Returns the red alliance teams.
  */
     public Team[] getRedAlliance() {
         return this.redAlliance;
     }
 /**
- * Executes the logic associated with the getPlayingTeamsNumbers operation.
- * @return the value produced by this method.
+ * Returns the team numbers for all six teams playing in this game.
  */
     public int[] getPlayingTeamsNumbers(){
         int[] arr = new int[6];
@@ -64,23 +60,20 @@ public class Game {
     }
 
 /**
- * Executes the logic associated with the getGameTitle operation.
- * @return the value produced by this method.
+ * Returns the game title in Hebrew, for example "משחק 5".
  */
     public String getGameTitle() {
         return "משחק " + this.gameNumber;
     }
 
 /**
- * Executes the logic associated with the getDescription operation.
- * @return the value produced by this method.
+ * Returns a description of the teams playing in this game.
  */
     public String getDescription(){
         return getTeamsPlaying();
     }
 /**
- * Executes the logic associated with the getTeamsPlaying operation.
- * @return the value produced by this method.
+ * Builds a string showing both alliances' teams separated by "VS".
  */
     private String getTeamsPlaying() {
         StringBuilder blueAllianceString = new StringBuilder();

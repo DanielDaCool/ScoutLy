@@ -43,9 +43,10 @@ public class ManualPredictionFragment extends Fragment {
 
     @Override
 /**
- * Executes the logic associated with the onViewCreated operation.
- * @param view parameter required for this method.
- * @param savedInstanceState parameter required for this method.
+ * Sets up the team number fields, result text, and calculate button.
+ * Tapping calculate looks up each team's average and predicts the winner.
+ * @param view the inflated layout for this fragment.
+ * @param savedInstanceState previously saved state, if any.
  */
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -72,8 +73,9 @@ public class ManualPredictionFragment extends Fragment {
     }
 
 /**
- * Executes the logic associated with the validateInputs operation.
- * @return the value produced by this method.
+ * Checks that all six team number fields are filled in.
+ * Shows a message if any field is empty.
+ * @return true if every field has text, false otherwise.
  */
     private boolean validateInputs() {
         EditText[] all = {edtRedTeam1, edtRedTeam2, edtRedTeam3,
@@ -88,7 +90,8 @@ public class ManualPredictionFragment extends Fragment {
     }
 
 /**
- * Executes the logic associated with the calculate operation.
+ * Looks up each team's average score and shows which alliance is
+ * predicted to win.
  */
     private void calculate() {
         predictionTxt.setText("מחשב חיזוי...");

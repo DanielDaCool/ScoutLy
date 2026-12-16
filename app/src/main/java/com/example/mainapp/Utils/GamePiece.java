@@ -23,14 +23,12 @@ public enum GamePiece {
     }
 
 /**
- * Executes the logic associated with the getTeleopPoints operation.
- * @return the value produced by this method.
+ * Returns the teleop points for this game piece.
  */
     public int getTeleopPoints(){return  this.teleopPoints;}
 
 /**
- * Executes the logic associated with the getAutoPoints operation.
- * @return the value produced by this method.
+ * Returns the auto points for this game piece.
  */
     public int getAutoPoints(){return  this.autoPoints;}
     public static GamePiece getGamePieceFromString(String gamePiece){

@@ -33,8 +33,8 @@ public class AssignmentAdapter extends RecyclerView.Adapter<AssignmentAdapter.As
     }
 
 /**
- * Executes the logic associated with the setOnAssignmentClickListener operation.
- * @param listener parameter required for this method.
+ * Sets the listener that runs when an assignment row is tapped.
+ * @param listener the listener to call on a tap.
  */
     public void setOnAssignmentClickListener(OnAssignmentClickListener listener) {
         this.listener = listener;
@@ -43,10 +43,10 @@ public class AssignmentAdapter extends RecyclerView.Adapter<AssignmentAdapter.As
     @NonNull
     @Override
 /**
- * Creates and inflates a new RecyclerView item layout.
- * @param parent parameter required for this method.
- * @param viewType parameter required for this method.
- * @return the value produced by this method.
+ * Inflates the layout for one assignment row.
+ * @param parent the view group the row goes into.
+ * @param viewType the type of view to create.
+ * @return a holder for the new assignment row.
  */
     public AssignmentViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
@@ -56,9 +56,10 @@ public class AssignmentAdapter extends RecyclerView.Adapter<AssignmentAdapter.As
 
     @Override
 /**
- * Binds data from the current item into the RecyclerView row.
- * @param holder parameter required for this method.
- * @param position parameter required for this method.
+ * Fills one assignment row with the game number and team number,
+ * and sets up the tap listener.
+ * @param holder the row view holder to fill.
+ * @param position the position of the assignment in the list.
  */
     public void onBindViewHolder(@NonNull AssignmentViewHolder holder, int position) {
         Assignment assignment = assignments.get(position);
@@ -67,8 +68,8 @@ public class AssignmentAdapter extends RecyclerView.Adapter<AssignmentAdapter.As
 
     @Override
 /**
- * Returns the number of items displayed by the adapter.
- * @return the value produced by this method.
+ * Returns how many assignments are in the list.
+ * @return the number of assignments shown.
  */
     public int getItemCount() {
         return assignments.size();
@@ -76,8 +77,8 @@ public class AssignmentAdapter extends RecyclerView.Adapter<AssignmentAdapter.As
 
 
 /**
- * Executes the logic associated with the removeByKey operation.
- * @param key parameter required for this method.
+ * Removes the assignment that matches the given key, if any.
+ * @param key the key of the assignment to remove.
  */
     public void removeByKey(String key) {
         for (int i = 0; i < assignments.size(); i++) {
@@ -101,8 +102,9 @@ public class AssignmentAdapter extends RecyclerView.Adapter<AssignmentAdapter.As
         }
 
 /**
- * Executes the logic associated with the bind operation.
- * @param assignment parameter required for this method.
+ * Fills an assignment row with that assignment's game number
+ * and team number.
+ * @param assignment the assignment to show.
  */
         public void bind(Assignment assignment) {
             tvGameNumber.setText("משחק " + assignment.getGameNumber());

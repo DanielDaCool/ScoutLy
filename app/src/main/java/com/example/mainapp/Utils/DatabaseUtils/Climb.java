@@ -17,8 +17,7 @@ public enum Climb {
     }
 
 /**
- * Executes the logic associated with the getPoints operation.
- * @return the value produced by this method.
+ * Returns the points for this climb.
  */
     public int getPoints() {
         return points;

@@ -22,10 +22,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Represents the DataHelper component in the application.
+ * DataHelper is the central gateway to Firebase Realtime Database and Firebase Auth.
  *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * It is a singleton: there is only one DataHelper shared across the whole app.
+ * All reads/writes to the database go through this class so security checks
+ * (such as verifying assignment ownership before completing it) live in one place.
  */
 public class DataHelper {
 
@@ -64,11 +65,11 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the writeNode operation.
- * @param table parameter required for this method.
- * @param id parameter required for this method.
- * @param data parameter required for this method.
- * @param callback parameter required for this method.
+ * Writes a data object to a Firebase table node.
+ * @param table the Firebase table path.
+ * @param id the child key to write under.
+ * @param data the object to write (serialized to JSON).
+ * @param callback invoked on success or failure.
  */
     private void writeNode(String table, String id, Object data, DatabaseCallback callback) {
         new Thread(() ->
@@ -81,11 +82,11 @@ public class DataHelper {
     // ==================== AUTH ====================
 
 /**
- * Executes the logic associated with the registerUser operation.
- * @param fullName parameter required for this method.
- * @param email parameter required for this method.
- * @param password parameter required for this method.
- * @param callback parameter required for this method.
+ * Registers a new user with Firebase Auth and creates their user record in the database.
+ * @param fullName the user's full name.
+ * @param email the user's email address.
+ * @param password the user's password.
+ * @param callback returns the created User, or failure.
  */
     public void registerUser(String fullName, String email, String password, DataCallback<User> callback) {
         new Thread(() ->
@@ -112,10 +113,10 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the loginUser operation.
- * @param email parameter required for this method.
- * @param password parameter required for this method.
- * @param callback parameter required for this method.
+ * Logs in an existing user with Firebase Auth and loads their user record.
+ * @param email the user's email address.
+ * @param password the user's password.
+ * @param callback returns the logged-in User, or failure.
  */
     public void loginUser(String email, String password, DataCallback<User> callback) {
         new Thread(() ->
@@ -152,18 +153,21 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the logoutUser operation.
+ * Signs the current user out of Firebase Auth.
  */
     public void logoutUser()                   { auth.signOut(); }
-/**
- * Executes the logic associated with the getCurrentFirebaseUser operation.
- * @return the value produced by this method.
- */
+
+    /**
+     * Returns the currently signed-in Firebase user.
+     * @return the current FirebaseUser, or null if no one is signed in.
+     */
     public FirebaseUser getCurrentFirebaseUser() { return auth.getCurrentUser(); }
-/**
- * Executes the logic associated with the getCurrentUserId operation.
- * @return the value produced by this method.
- */
+
+    /**
+     * Returns the Firebase Auth UID of the currently signed-in user.
+     * This UID cannot be forged by the client, so it is used for ownership checks.
+     * @return the current user's UID, or null if no one is signed in.
+     */
     public String getCurrentUserId() {
         FirebaseUser u = auth.getCurrentUser();
         return u != null ? u.getUid() : null;
@@ -172,8 +176,9 @@ public class DataHelper {
     // ==================== USERS ====================
 
 /**
- * Executes the logic associated with the getAllUsers operation.
- * @param callback parameter required for this method.
+ * Loads every user record from the Firebase users table.
+ * Used by the admin panel to list all registered scouters.
+ * @param callback returns the list of User objects, or failure.
  */
     public void getAllUsers(DataCallback<ArrayList<User>> callback) {
         new Thread(() ->
@@ -198,23 +203,53 @@ public class DataHelper {
         ).start();
     }
 
+    // ==================== USERS (single) ====================
+
+    /**
+     * Reads a single user record from Firebase by UID.
+     * Used for server-side role verification (e.g. isAdmin checks).
+     * @param uid the Firebase Auth UID of the user to read
+     * @param callback returns the User object, or failure
+     */
+    public void getUser(String uid, DataCallback<User> callback) {
+        fetchNode(Constants.USERS_TABLE_NAME + "/" + uid, User.class,
+                new DataCallback<User>() {
+                    @Override public void onSuccess(User user) {
+                        if (callback != null) callback.onSuccess(user);
+                    }
+                    @Override public void onFailure(String error) {
+                        if (callback != null) callback.onFailure(error);
+                    }
+                }
+        );
+    }
+
     // ==================== ASSIGNMENTS ====================
 
     /**
      * Firebase path: assignments / userId / districtEventKey / pending|completed / key
      */
 /**
- * Executes the logic associated with the assignmentPath operation.
- * @param userId parameter required for this method.
- * @param district parameter required for this method.
- * @param sub parameter required for this method.
- * @return the value produced by this method.
+ * Builds the Firebase path for a user's pending/completed assignments.
+ * Path: assignments / userId / districtEventKey / sub
+ * @param userId the Firebase Auth UID of the user
+ * @param district the event district
+ * @param sub "pending" or "completed"
+ * @return the Firebase path string.
  */
     private String assignmentPath(String userId, EVENTS district, String sub) {
         return Constants.ASSIGNMENTS_TABLE_NAME + "/" + userId
                 + "/" + district.getEventKey() + "/" + sub;
     }
 
+    /**
+     * Saves a pending assignment for a user under a district event.
+     * Firebase path: assignments / userId / districtEventKey / pending / key
+     * @param userId the Firebase Auth UID of the user being assigned
+     * @param district the event district
+     * @param assignment the assignment to save
+     * @param callback invoked on success or failure.
+     */
     public void saveAssignment(String userId, EVENTS district,
                                Assignment assignment, DatabaseCallback callback) {
         new Thread(() ->
@@ -226,6 +261,14 @@ public class DataHelper {
         ).start();
     }
 
+    /**
+     * Moves a pending assignment to completed after verifying the authenticated user owns it.
+     * This prevents IDOR: a user can only complete assignments assigned to them.
+     * @param userId the Firebase Auth UID of the authenticated user (ownership is verified server-side)
+     * @param district the event district
+     * @param assignment the assignment to mark complete
+     * @param callback invoked on success or failure.
+     */
     public void completeAssignment(String userId, EVENTS district,
                                    Assignment assignment, DatabaseCallback callback) {
         String key           = assignment.getKey();
@@ -242,7 +285,43 @@ public class DataHelper {
         ).start();
     }
 
-    /** One-time read — used by AdminPanelActivity for counts. */
+    /**
+     * Reads a single pending assignment for a user, district, and assignment key.
+     * Used to verify that the currently authenticated user actually owns the assignment
+     * they are trying to complete (prevents IDIR / forged Intent extras).
+     * @param userId the Firebase Auth UID of the assignment owner
+     * @param district the event district
+     * @param assignmentKey the assignment key
+     * @param callback returns the Assignment if found, or failure
+     */
+    public void getAssignment(String userId, EVENTS district, String assignmentKey,
+                              DataCallback<Assignment> callback) {
+        new Thread(() ->
+                rootRef.child(assignmentPath(userId, district, "pending"))
+                        .child(assignmentKey)
+                        .get().addOnCompleteListener(task -> {
+                            if (!task.isSuccessful()) {
+                                if (callback != null) callback.onFailure(task.getException() != null
+                                        ? task.getException().getMessage() : "Unknown error");
+                                return;
+                            }
+                            if (!task.getResult().exists()) {
+                                if (callback != null) callback.onFailure("Assignment not found");
+                                return;
+                            }
+                            Assignment a = task.getResult().getValue(Assignment.class);
+                            if (callback != null) callback.onSuccess(a);
+                        })
+        ).start();
+    }
+
+    /**
+ * Loads all pending assignments for a user in a district.
+ * Used by AdminPanelActivity for assignment counts.
+ * @param userId the Firebase Auth UID of the user
+ * @param district the event district
+ * @param callback returns the list of pending assignments, sorted by game number.
+ */
     public void getPendingAssignments(String userId, EVENTS district,
                                       DataCallback<ArrayList<Assignment>> callback) {
         new Thread(() ->
@@ -266,7 +345,13 @@ public class DataHelper {
         ).start();
     }
 
-    /** Live listener — used by MainActivity to show scouter's assignments in real time. */
+    /**
+ * Starts a live listener for a user's pending assignments in a district.
+ * Updates the callback whenever the pending assignments list changes.
+ * @param userId the Firebase Auth UID of the user
+ * @param district the event district
+ * @param callback invoked whenever the list changes.
+ */
     public void listenToPendingAssignments(String userId, EVENTS district,
                                            DataCallback<ArrayList<Assignment>> callback) {
         rootRef.child(assignmentPath(userId, district, "pending"))
@@ -291,9 +376,9 @@ public class DataHelper {
     // ==================== TEAMS ====================
 
 /**
- * Executes the logic associated with the createTeamStats operation.
- * @param data parameter required for this method.
- * @param callback parameter required for this method.
+ * Creates or overwrites a team's stats record under the teams table.
+ * @param data the TeamStats object to write
+ * @param callback invoked on success or failure.
  */
     public void createTeamStats(TeamStats data, DatabaseCallback callback) {
         writeNode(Constants.TEAMS_TABLE_NAME,
@@ -301,9 +386,9 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the isTeamDataExists operation.
- * @param t parameter required for this method.
- * @param callback parameter required for this method.
+ * Checks whether a team already has stats recorded (games played > 0).
+ * @param t the team to check
+ * @param callback returns true if the team has stats, false otherwise.
  */
     public void isTeamDataExists(Team t, ExistsCallback callback) {
         readTeamStats(Integer.toString(t.getTeamNumber()), new DataCallback<TeamStats>() {
@@ -313,9 +398,9 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the readTeamStats operation.
- * @param teamID parameter required for this method.
- * @param callback parameter required for this method.
+ * Reads a single team's stats by team number (as string).
+ * @param teamID the team number as a string
+ * @param callback returns the TeamStats object, or failure.
  */
     public void readTeamStats(String teamID, DataCallback<TeamStats> callback) {
         fetchNode(Constants.TEAMS_TABLE_NAME + "/" + teamID, TeamStats.class,
@@ -327,8 +412,8 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the readAllTeamStats operation.
- * @param callback parameter required for this method.
+ * Loads all team stats records from the teams table.
+ * @param callback returns the list of all TeamStats objects, or failure.
  */
     public void readAllTeamStats(DataCallback<ArrayList<TeamStats>> callback) {
         new Thread(() ->
@@ -351,8 +436,8 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the countTeams operation.
- * @param callback parameter required for this method.
+ * Counts how many teams have stats records in the teams table.
+ * @param callback returns the number of teams, or 0 on error.
  */
     public void countTeams(CountCallback callback) {
         new Thread(() ->
@@ -367,30 +452,32 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the replace operation.
- * @param table parameter required for this method.
- * @param id parameter required for this method.
- * @param data parameter required for this method.
- * @param callback parameter required for this method.
+ * Updates an existing record at table/id with the given data object.
+ * @param table the Firebase table path
+ * @param id the child key to update
+ * @param data the new data object (serialized to JSON)
+ * @param callback invoked on success or failure.
  */
     public void replace(String table, String id, Object data, DatabaseCallback callback) {
         writeNode(table, id, data, callback);
     }
 
 /**
- * Executes the logic associated with the getAvgOfTeam operation.
- * @param teamID parameter required for this method.
- * @param amount parameter required for this method.
- * @param callback parameter required for this method.
+ * Computes the average score of a team over its most recent games.
+ * This overload takes an int team number and delegates to the string version.
+ * @param teamID the team number
+ * @param amount how many recent games to average (clamped to 1..games.size())
+ * @param callback returns the average score, or 0.0 if no games exist.
  */
     public void getAvgOfTeam(int teamID, int amount,  DataCallback<Double> callback){
         getAvgOfTeam(Integer.toString(teamID), amount, callback);
     }
 /**
- * Executes the logic associated with the getAvgOfTeam operation.
- * @param teamID parameter required for this method.
- * @param amount parameter required for this method.
- * @param callback parameter required for this method.
+ * Computes the average score of a team over its most recent games.
+ * Averages the last `amount` games by calculatePoints().
+ * @param teamID the team number as a string
+ * @param amount how many recent games to average (clamped to 1..games.size())
+ * @param callback returns the average score, or 0.0 if no games exist.
  */
     public void getAvgOfTeam(String teamID, int amount, DataCallback<Double> callback) {
         new Thread(() ->
@@ -412,9 +499,9 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the getUpdatedTeamStats operation.
- * @param team parameter required for this method.
- * @param callback parameter required for this method.
+ * Reads a team's stats with a one-time value event listener.
+ * @param team the team to read stats for
+ * @param callback returns the TeamStats object, or failure.
  */
     public void getUpdatedTeamStats(Team team, DataCallback<TeamStats> callback) {
         rootRef.child(Constants.TEAMS_TABLE_NAME)
@@ -432,8 +519,9 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the getUpdatedTeamsStats operation.
- * @param callback parameter required for this method.
+ * Starts a live listener for all team stats.
+ * Updates the callback whenever any team's stats change.
+ * @param callback returns the list of all TeamStats objects on each change.
  */
     public void getUpdatedTeamsStats(DataCallback<ArrayList<TeamStats>> callback) {
         rootRef.child(Constants.TEAMS_TABLE_NAME).addValueEventListener(new ValueEventListener() {
@@ -452,8 +540,8 @@ public class DataHelper {
     }
 
 /**
- * Executes the logic associated with the getCurrentTeamSnapshot operation.
- * @param callback parameter required for this method.
+ * Takes a one-time snapshot of the entire teams table.
+ * @param callback returns the DataSnapshot of all teams, or failure.
  */
     public void getCurrentTeamSnapshot(TeamSnapshotCallback callback) {
         new Thread(() ->
@@ -465,12 +553,11 @@ public class DataHelper {
     }
 
 /**
- * Updates existing information in the database.
- * @param table parameter required for this method.
- * @param id parameter required for this method.
- * @param Map<String parameter required for this method.
- * @param updates parameter required for this method.
- * @param callback parameter required for this method.
+ * Updates specific fields of an existing record without overwriting the whole node.
+ * @param table the Firebase table path
+ * @param id the child key to update
+ * @param updates the field/value map to merge into the record
+ * @param callback invoked on success or failure.
  */
     public void update(String table, String id, Map<String, Object> updates, DatabaseCallback callback) {
         new Thread(() ->

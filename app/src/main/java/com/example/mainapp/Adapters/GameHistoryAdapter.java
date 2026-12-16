@@ -31,10 +31,10 @@ public class GameHistoryAdapter extends RecyclerView.Adapter<GameHistoryAdapter.
 
     @NonNull @Override
 /**
- * Creates and inflates a new RecyclerView item layout.
- * @param parent parameter required for this method.
- * @param viewType parameter required for this method.
- * @return the value produced by this method.
+ * Inflates the layout for one game history row.
+ * @param parent the view group the row goes into.
+ * @param viewType the type of view to create.
+ * @return a holder for the new game history row.
  */
     public TeamAtGameViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View v = LayoutInflater.from(parent.getContext())
@@ -44,9 +44,10 @@ public class GameHistoryAdapter extends RecyclerView.Adapter<GameHistoryAdapter.
 
     @Override
 /**
- * Binds data from the current item into the RecyclerView row.
- * @param holder parameter required for this method.
- * @param position parameter required for this method.
+ * Fills one game history row with that game's points, auto/teleop
+ * breakdown, best height, piece counts, and climb result.
+ * @param holder the row view holder to fill.
+ * @param position the position of the game in the list.
  */
     public void onBindViewHolder(@NonNull TeamAtGameViewHolder holder, int position) {
         holder.bind(games.get(position));

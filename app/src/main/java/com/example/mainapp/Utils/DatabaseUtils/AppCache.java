@@ -7,10 +7,14 @@ import com.example.mainapp.Utils.TeamUtils.TeamStats;
 import java.util.ArrayList;
 
 /**
- * Represents the AppCache component in the application.
+ * AppCache holds all scouting data in memory while the app is running.
  *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * It is a singleton: there is only one cache shared across the whole app.
+ * The cache stores team stats, the list of games, Israeli teams, the teams
+ * competing at the current event, and counters for total teams and games.
+ *
+ * Call {@link #clear()} on logout so a new user on the same device does not
+ * see the previous user's cached teams, games, or stats.
  */
 public class AppCache {
     private static AppCache instance;
@@ -24,80 +28,102 @@ public class AppCache {
     private Team[] teamsAtEvent;
     private  AppCache(){}
 
-/**
- * Executes the logic associated with the getAllTeamStats operation.
- * @return the value produced by this method.
- */
+    /**
+     * Returns the cached list of all team statistics.
+     * @return the list of team stats, or null if not loaded yet.
+     */
     public ArrayList<TeamStats> getAllTeamStats() { return allTeamStats; }
-/**
- * Executes the logic associated with the setAllTeamStats operation.
- * @param allTeamStats parameter required for this method.
- */
+
+    /**
+     * Stores the list of all team statistics in the cache.
+     * @param allTeamStats the team stats to cache.
+     */
     public void setAllTeamStats(ArrayList<TeamStats> allTeamStats) { this.allTeamStats = allTeamStats; }
 
-/**
- * Executes the logic associated with the getGamesList operation.
- * @return the value produced by this method.
- */
+    /**
+     * Returns the cached list of games.
+     * @return the list of games, or null if not loaded yet.
+     */
     public ArrayList<Game> getGamesList() { return gamesList; }
-/**
- * Executes the logic associated with the setGamesList operation.
- * @param gamesList parameter required for this method.
- */
+
+    /**
+     * Stores the list of games in the cache.
+     * @param gamesList the games to cache.
+     */
     public void setGamesList(ArrayList<Game> gamesList) { this.gamesList = gamesList; }
 
-/**
- * Executes the logic associated with the getIsraeliTeams operation.
- * @return the value produced by this method.
- */
+    /**
+     * Returns the cached list of Israeli teams.
+     * @return the list of teams, or null if not loaded yet.
+     */
     public ArrayList<Team> getIsraeliTeams() { return israeliTeams; }
-/**
- * Executes the logic associated with the setIsraeliTeams operation.
- * @param israeliTeams parameter required for this method.
- */
+
+    /**
+     * Stores the list of Israeli teams in the cache.
+     * @param israeliTeams the teams to cache.
+     */
     public void setIsraeliTeams(ArrayList<Team> israeliTeams) { this.israeliTeams = israeliTeams; }
 
-/**
- * Executes the logic associated with the getTeamCount operation.
- * @return the value produced by this method.
- */
+    /**
+     * Returns the total number of teams.
+     * @return the team count.
+     */
     public long getTeamCount() { return teamCount; }
-/**
- * Executes the logic associated with the setTeamCount operation.
- * @param teamCount parameter required for this method.
- */
+
+    /**
+     * Sets the total number of teams.
+     * @param teamCount the team count to store.
+     */
     public void setTeamCount(long teamCount) { this.teamCount = teamCount; }
 
-/**
- * Executes the logic associated with the getTotalGames operation.
- * @return the value produced by this method.
- */
+    /**
+     * Returns the number of games played so far.
+     * @return the total games count.
+     */
     public int getTotalGames() { return totalGames; }
-/**
- * Executes the logic associated with the setTotalGames operation.
- * @param totalGames parameter required for this method.
- */
+
+    /**
+     * Sets the total number of games played.
+     * @param totalGames the total games count to store.
+     */
     public void setTotalGames(int totalGames) { this.totalGames = totalGames; }
 
-
-/**
- * Executes the logic associated with the getTeamsAtEvent operation.
- * @return the value produced by this method.
- */
+    /**
+     * Returns the array of teams competing at the current event.
+     * @return the teams at the event, or null if not loaded yet.
+     */
     public Team[] getTeamsAtEvent(){
         return this.teamsAtEvent;
     }
-/**
- * Executes the logic associated with the setTeamsAtEvent operation.
- * @param teamsAtEvent parameter required for this method.
- */
+
+    /**
+     * Stores the teams competing at the current event.
+     * @param teamsAtEvent the teams to cache.
+     */
     public void setTeamsAtEvent(Team[] teamsAtEvent){
         this.teamsAtEvent = teamsAtEvent;
     }
 
 
+    /**
+     * Returns the shared AppCache instance (singleton).
+     * @return the single AppCache instance.
+     */
     public static synchronized AppCache getInstance(){
         if(instance == null) instance = new AppCache();
         return instance;
+    }
+
+    /**
+     * Clears all cached in-memory data. Called on logout so a new user on the
+     * same device does not see the previous user's teams, games, or stats.
+     */
+    public void clear() {
+        allTeamStats = null;
+        gamesList = null;
+        israeliTeams = null;
+        teamCount = 0;
+        totalGames = 0;
+        teamsAtEvent = null;
     }
 }

@@ -19,8 +19,7 @@ public enum EVENTS {
         this.eventKey = eventKey;
     }
 /**
- * Executes the logic associated with the getEventKey operation.
- * @return the value produced by this method.
+ * Returns the event key for this TBA event.
  */
     public String getEventKey(){return this.eventKey;}
 

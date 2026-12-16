@@ -1,6 +1,7 @@
 package com.example.mainapp.Screens.AdminScreens;
 
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -17,12 +18,15 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.mainapp.Adapters.ScouterAdapter;
 import com.example.mainapp.R;
+import com.example.mainapp.Screens.AuthenticationScreens.LoginScreen;
 import com.example.mainapp.TBAHelpers.EVENTS;
 import com.example.mainapp.Utils.DatabaseUtils.AppCache;
 import com.example.mainapp.Utils.DatabaseUtils.Assignment;
 import com.example.mainapp.Utils.DatabaseUtils.DataHelper;
 import com.example.mainapp.Utils.DatabaseUtils.User;
+import com.example.mainapp.Utils.DatabaseUtils.UserRole;
 import com.example.mainapp.Utils.InternetUtils;
+import com.example.mainapp.Utils.SharedPrefHelper;
 import com.example.mainapp.Utils.TeamUtils.TeamUtils;
 
 import java.util.ArrayList;
@@ -45,27 +49,51 @@ public class AdminPanelActivity extends AppCompatActivity {
 
     @Override
 /**
- * Initializes the activity and prepares the screen components and data.
- * @param savedInstanceState parameter required for this method.
+ * Starts the admin authorization gate before showing any UI.
+ * setContentView is delayed until admin status is confirmed against Firebase.
+ * @param savedInstanceState the saved activity state.
  */
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_admin_panel);
         context = this;
-        init();
-        tvBack.setOnClickListener(v -> finish());
+        // Authorization gate: only a verified admin may reach the admin panel.
+        // SharedPreferences is a UI hint only; the real check happens against Firebase.
+        // The check is asynchronous, so we delay setContentView() until admin is confirmed.
+        verifyAdminAndGate(new AdminGateCallback() {
+            @Override public void onAdminConfirmed() {
+                setContentView(R.layout.activity_admin_panel);
+                init();
+                tvBack.setOnClickListener(v -> finish());
+            }
+
+            @Override public void onAccessDenied() {
+                finish();
+            }
+        });
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (InternetUtils.checkConnection(this, this::finish)) {
-            loadScouters();
-        }
+        // Re-verify on resume so a returning user is still a verified admin.
+        verifyAdminAndGate(new AdminGateCallback() {
+            @Override public void onAdminConfirmed() {
+                // Already showing; just refresh data.
+                if (InternetUtils.checkConnection(AdminPanelActivity.this,
+                        AdminPanelActivity.this::finish)) {
+                    loadScouters();
+                }
+            }
+
+            @Override public void onAccessDenied() {
+                finish();
+            }
+        });
     }
 
 /**
- * Executes the logic associated with the loadScouters operation.
+ * Loads all non-admin scouters from Firebase and populates the RecyclerView.
+ * Also loads pending assignment counts for each scouter.
  */
     private void loadScouters() {
         progressBar.setVisibility(View.VISIBLE);
@@ -91,7 +119,8 @@ public class AdminPanelActivity extends AppCompatActivity {
 
 
 /**
- * Executes the logic associated with the loadPendingCounts operation.
+ * Loads the count of pending assignments for each scouter across all districts.
+ * Updates the adapter with the counts once every district has been checked.
  */
     private void loadPendingCounts() {
         EVENTS[] districts = EVENTS.values();
@@ -120,8 +149,9 @@ public class AdminPanelActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the showAssignDialog operation.
- * @param scouter parameter required for this method.
+ * Shows a dialog for assigning a game/team to a scouter.
+ * Validates input and checks the team competes at the selected event before saving.
+ * @param scouter the scouter to assign the task to.
  */
     private void showAssignDialog(User scouter) {
         View     dialogView = getLayoutInflater().inflate(R.layout.dialog_assign, null);
@@ -166,10 +196,10 @@ public class AdminPanelActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the saveAssignment operation.
- * @param scouter parameter required for this method.
- * @param assignment parameter required for this method.
- * @param district parameter required for this method.
+ * Saves an assignment for a scouter under the selected district.
+ * @param scouter the scouter receiving the assignment
+ * @param assignment the assignment to save
+ * @param district the event district
  */
     private void saveAssignment(User scouter, Assignment assignment, EVENTS district) {
         DataHelper.getInstance().saveAssignment(scouter.getUserId(), district, assignment,
@@ -191,7 +221,7 @@ public class AdminPanelActivity extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Initializes the admin panel views: RecyclerView, adapter, and click listener.
  */
     private void init() {
         tvBack      = findViewById(R.id.tvBackBtn);
@@ -202,5 +232,66 @@ public class AdminPanelActivity extends AppCompatActivity {
         scouterAdapter = new ScouterAdapter(scouterList);
         rvScouters.setAdapter(scouterAdapter);
         scouterAdapter.setOnScouterClickListener(scouter -> showAssignDialog(scouter));
+    }
+
+    /**
+     * Verifies admin status against Firebase (users/{uid}/role) before allowing access to
+     * the admin panel. SharedPreferences.isAdmin() is treated as a UI hint only and is NOT
+     * sufficient for authorization.
+     * @param callback invoked with onAdminConfirmed() when the caller is a verified admin,
+     *                 or onAccessDenied() otherwise (caller should finish the activity).
+     */
+    private void verifyAdminAndGate(final AdminGateCallback callback) {
+        String uid = DataHelper.getInstance().getCurrentUserId();
+        if (uid == null || uid.isEmpty()) {
+            // No authenticated user — cannot be an admin. Send to login.
+            startActivity(new Intent(this, LoginScreen.class));
+            callback.onAccessDenied();
+            return;
+        }
+        // Quick client-side hint: if prefs say not admin, don't even hit the network.
+        if (!SharedPrefHelper.getInstance(this).isAdmin()) {
+            startActivity(new Intent(this, LoginScreen.class));
+            callback.onAccessDenied();
+            return;
+        }
+        // Server-side verification: read the user's role from Firebase Realtime Database.
+        // NOTE: getUser() invokes its callback on a background thread, so all UI work here
+        // is dispatched back to the main thread via runOnUiThread().
+        DataHelper.getInstance().getUser(uid, new DataHelper.DataCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                runOnUiThread(() -> {
+                    boolean isServerAdmin = user != null && user.getRole() == UserRole.ADMIN;
+                    if (!isServerAdmin) {
+                        Toast.makeText(AdminPanelActivity.this,
+                                "אין הרשאת מנהל", Toast.LENGTH_SHORT).show();
+                        startActivity(new Intent(AdminPanelActivity.this, LoginScreen.class));
+                        callback.onAccessDenied();
+                    } else {
+                        callback.onAdminConfirmed();
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(String error) {
+                // Cannot verify admin status server-side — fail closed, do not show admin UI.
+                runOnUiThread(() -> {
+                    Toast.makeText(AdminPanelActivity.this,
+                            "לא ניתן לאמת הרשאות מנהל", Toast.LENGTH_SHORT).show();
+                    startActivity(new Intent(AdminPanelActivity.this, LoginScreen.class));
+                    callback.onAccessDenied();
+                });
+            }
+        });
+    }
+
+    /**
+     * Simple callback for the admin authorization gate.
+     */
+    private interface AdminGateCallback {
+        void onAdminConfirmed();
+        void onAccessDenied();
     }
 }

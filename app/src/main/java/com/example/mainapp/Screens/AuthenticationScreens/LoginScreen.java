@@ -20,10 +20,8 @@ import com.example.mainapp.Utils.InternetUtils;
 import com.example.mainapp.Utils.SharedPrefHelper;
 
 /**
- * Represents the LoginScreen component in the application.
- *
- * This class is responsible for handling the logic, data flow,
- * and interactions related to its specific feature inside the Android app.
+ * The login screen. Lets the user enter email and password, then logs them in
+ * and opens a district picker.
  */
 public class LoginScreen extends AppCompatActivity {
 
@@ -34,8 +32,7 @@ public class LoginScreen extends AppCompatActivity {
 
     @Override
 /**
- * Initializes the activity and prepares the screen components and data.
- * @param savedInstanceState parameter required for this method.
+ * Called when the activity starts. Sets up the login button and sign-up link.
  */
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,9 +60,7 @@ public class LoginScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the loginUser operation.
- * @param email parameter required for this method.
- * @param password parameter required for this method.
+ * Logs the user in with email and password, saves their info, and opens the district picker.
  */
     private void loginUser(String email, String password) {
         DataHelper.getInstance().loginUser(email, password, new DataHelper.DataCallback<User>() {
@@ -101,8 +96,7 @@ public class LoginScreen extends AppCompatActivity {
 
 
 /**
- * Executes the logic associated with the showDistrictPickerDialog operation.
- * @param isAdmin parameter required for this method.
+ * Lets the user pick a district (event), then opens the loading screen.
  */
     private void showDistrictPickerDialog(boolean isAdmin) {
         EVENTS[] events     = EVENTS.values();
@@ -120,7 +114,7 @@ public class LoginScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the navigateToLoading operation.
+ * Opens the loading screen and closes the login screen.
  */
     private void navigateToLoading() {
         startActivity(new Intent(context, LoadingScreen.class));
@@ -128,7 +122,7 @@ public class LoginScreen extends AppCompatActivity {
     }
 
 /**
- * Executes the logic associated with the init operation.
+ * Finds all screen views by ID.
  */
     private void init() {
         etEmail      = findViewById(R.id.etEmail);
