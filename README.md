@@ -97,4 +97,4 @@ Built with AI assistance. Commit messages mention Claude for parts of the code, 
 
 Match data comes from [The Blue Alliance](https://www.thebluealliance.com/).
 
-No license file is included yet, so all rights are reserved by default.
+This project is MIT-licensed. See the LICENSE file for details.
