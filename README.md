@@ -91,10 +91,4 @@ A school project that works end to end, but it is not production-ready. Known li
 - Event keys and scoring values are hard-coded for the 2025 season.
 - No automated tests.
 
-## Credits and notes
-
-Built with AI assistance. Commit messages mention Claude for parts of the code, and the Javadoc comments were generated with Gemini.
-
-Match data comes from [The Blue Alliance](https://www.thebluealliance.com/).
-
 This project is MIT-licensed. See the LICENSE file for details.
